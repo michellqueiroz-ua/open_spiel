@@ -197,6 +197,8 @@ set(GAME_SOURCES
   quoridor/quoridor.h
   rbc/rbc.cc
   rbc/rbc.h
+  roro_pricing/roro_pricing.cc
+  roro_pricing/roro_pricing.h
   sheriff/sheriff.cc
   sheriff/sheriff.h
   shogi/shogi.cc
@@ -687,6 +689,10 @@ add_test(quoridor_test quoridor_test)
 add_executable(rbc_test rbc/rbc_test.cc ${OPEN_SPIEL_OBJECTS}
                $<TARGET_OBJECTS:tests>)
 add_test(rbc_test rbc_test)
+
+add_executable(roro_pricing_test roro_pricing/roro_pricing_test.cc ${OPEN_SPIEL_OBJECTS}
+               $<TARGET_OBJECTS:tests>)
+add_test(roro_pricing_test roro_pricing_test)
 
 add_executable(repeated_leduc_poker_test leduc_poker/repeated_leduc_poker_test.cc ${OPEN_SPIEL_OBJECTS}
                $<TARGET_OBJECTS:tests>)
