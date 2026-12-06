@@ -14,11 +14,11 @@
 
 #include "open_spiel/games/battleship/battleship.h"
 
-#include "open_spiel/abseil-cpp/absl/strings/ascii.h"
-#include "open_spiel/abseil-cpp/absl/strings/numbers.h"
-#include "open_spiel/abseil-cpp/absl/strings/str_split.h"
-#include "open_spiel/abseil-cpp/absl/strings/string_view.h"
-#include "open_spiel/abseil-cpp/absl/strings/strip.h"
+#include "absl/strings/ascii.h"
+#include "absl/strings/numbers.h"
+#include "absl/strings/str_split.h"
+#include "absl/strings/string_view.h"
+#include "absl/strings/strip.h"
 
 namespace open_spiel {
 namespace battleship {
@@ -961,7 +961,7 @@ std::optional<double> BattleshipGame::UtilitySum() const {
   if (std::abs(conf.loss_multiplier - 1.0) < kFloatTolerance) {
     return 0.0;
   } else {
-    return absl::nullopt;
+    return std::nullopt;
   }
 }
 

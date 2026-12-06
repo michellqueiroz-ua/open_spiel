@@ -20,10 +20,10 @@
 #include <utility>
 #include <vector>
 
-#include "open_spiel/abseil-cpp/absl/flags/flag.h"
-#include "open_spiel/abseil-cpp/absl/types/optional.h"
-#include "open_spiel/abseil-cpp/absl/types/span.h"
-#include "open_spiel/json/include/nlohmann/json.hpp"
+#include "absl/flags/flag.h"
+#include "absl/types/optional.h"
+#include "absl/types/span.h"
+#include "nlohmann/json.hpp"
 #include "open_spiel/algorithms/matrix_game_utils.h"
 #include "open_spiel/algorithms/nfg_writer.h"
 #include "open_spiel/algorithms/tensor_game_utils.h"
@@ -58,6 +58,7 @@
 #include "open_spiel/python/pybind11/games_euchre.h"
 #include "open_spiel/python/pybind11/games_gin_rummy.h"
 #include "open_spiel/python/pybind11/games_go.h"
+#include "open_spiel/python/pybind11/games_go_fish.h"
 #include "open_spiel/python/pybind11/games_gomoku.h"
 #include "open_spiel/python/pybind11/games_hearts.h"
 #include "open_spiel/python/pybind11/games_kuhn_poker.h"
@@ -83,10 +84,10 @@
 #include "open_spiel/tensor_game.h"
 #include "open_spiel/tests/basic_tests.h"
 #include "open_spiel/utils/status.h"
-#include "open_spiel/pybind11_json/include/pybind11_json/pybind11_json.hpp"
+#include "pybind11_json/pybind11_json.hpp"
 
 // Includes needed for absl::optional.
-#include "pybind11/include/pybind11/detail/common.h"
+#include "pybind11/detail/common.h"
 #include "pybind11_abseil/absl_casters.h"
 #include "pybind11_abseil/status_casters.h"
 
@@ -102,7 +103,7 @@
 #include "open_spiel/python/pybind11/games_universal_poker.h"
 #endif
 
-#define PYSPIEL_VERSION "1.6.15"
+#define PYSPIEL_VERSION "2.0.2"
 
 // Flags governing Open Spiel behaviour
 ABSL_FLAG(bool, log_exceptions_to_stderr, true,
@@ -307,7 +308,7 @@ PYBIND11_MODULE(pyspiel, m) {
                     int>(),
            py::arg("num_distinct_actions"), py::arg("max_chance_outcomes"),
            py::arg("num_players"), py::arg("min_utility"),
-           py::arg("max_utility"), py::arg("utility_sum") = absl::nullopt,
+           py::arg("max_utility"), py::arg("utility_sum") = std::nullopt,
            py::arg("max_game_length"))
       .def(py::init<const GameInfo&>())
       .def_readonly("num_distinct_actions", &GameInfo::num_distinct_actions)
@@ -320,6 +321,9 @@ PYBIND11_MODULE(pyspiel, m) {
 
   py::class_<SpielStruct> spiel_struct(m, "SpielStruct");
   spiel_struct.def("to_json", &SpielStruct::ToJson);
+  spiel_struct.def("to_dict", [](const SpielStruct& self) {
+    return self.to_json_base();
+  });
 
   py::class_<StateStruct, SpielStruct>(m, "StateStruct");
 
@@ -477,20 +481,17 @@ PYBIND11_MODULE(pyspiel, m) {
       .def("num_distinct_actions", &Game::NumDistinctActions)
       .def("new_initial_states", &Game::NewInitialStates)
       .def("new_initial_state",
-           (std::unique_ptr<State>(open_spiel::Game::*)() const)
-           &Game::NewInitialState)
-      .def("new_initial_state",
-           (std::unique_ptr<State>(open_spiel::Game::*)(
-                                   const std::string&) const)
-           &Game::NewInitialState)
-      .def("new_initial_state",
-           (std::unique_ptr<State>(open_spiel::Game::*)(
-                                   const nlohmann::json&) const)
-           &Game::NewInitialState)
-      .def("new_initial_state",
-           (std::unique_ptr<State>(open_spiel::Game::*)(
-                                   const StateStruct&) const)
-           &Game::NewInitialState)
+           (std::unique_ptr<State> (open_spiel::Game::*)() const) &
+               Game::NewInitialState)
+      .def("new_initial_state", (std::unique_ptr<State> (open_spiel::Game::*)(
+                                    const std::string&) const) &
+                                    Game::NewInitialState)
+      .def("new_initial_state", (std::unique_ptr<State> (open_spiel::Game::*)(
+                                    const nlohmann::json&) const) &
+                                    Game::NewInitialState)
+      .def("new_initial_state", (std::unique_ptr<State> (open_spiel::Game::*)(
+                                    const StateStruct&) const) &
+                                    Game::NewInitialState)
       .def("new_initial_state_for_population",
            &Game::NewInitialStateForPopulation)
       .def("max_chance_outcomes", &Game::MaxChanceOutcomes)
@@ -525,7 +526,7 @@ PYBIND11_MODULE(pyspiel, m) {
            })
       .def("make_observer",
            [](std::shared_ptr<const Game> game, const GameParameters& params) {
-             return game->MakeObserver(absl::nullopt, params);
+             return game->MakeObserver(std::nullopt, params);
            })
       .def("__str__", &Game::ToString)
       .def("__repr__", &Game::ToString)
@@ -862,6 +863,7 @@ PYBIND11_MODULE(pyspiel, m) {
   init_pyspiel_games_euchre(m);
   init_pyspiel_games_gin_rummy(m);
   init_pyspiel_games_go(m);
+  init_pyspiel_games_go_fish(m);
   init_pyspiel_games_gomoku(m);
   init_pyspiel_games_hearts(m);
   init_pyspiel_games_kuhn_poker(m);

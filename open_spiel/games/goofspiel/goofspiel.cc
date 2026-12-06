@@ -19,7 +19,7 @@
 #include <ostream>
 #include <utility>
 
-#include "open_spiel/abseil-cpp/absl/strings/str_cat.h"
+#include "absl/strings/str_cat.h"
 #include "open_spiel/game_parameters.h"
 #include "open_spiel/spiel.h"
 #include "open_spiel/spiel_globals.h"
@@ -830,7 +830,7 @@ double GoofspielGame::MaxUtility() const {
 
 std::optional<double> GoofspielGame::UtilitySum() const {
   if (returns_type_ == ReturnsType::kTotalPoints)
-    return absl::nullopt;
+    return std::nullopt;
   else
     return 0;
 }
